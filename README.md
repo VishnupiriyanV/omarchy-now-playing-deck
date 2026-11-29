@@ -219,4 +219,4 @@ o.bind("SUPER + CTRL + M", "Fullscreen player", "omarchy-shell shell toggle vish
 
 ## Credits
 
-Built on Omarchy's `omarchy.media` plugin. Licensed under MIT. Lyrics by [LRCLIB](https://lrclib.net).
+Built on Omarchy's `omarchy.media` plugin (MIT, Copyright (c) David Heinemeier Hansson). This plugin is also MIT licensed, see `LICENSE`. Lyrics by [LRCLIB](https://lrclib.net).
