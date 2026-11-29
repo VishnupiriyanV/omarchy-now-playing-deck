@@ -23,7 +23,7 @@ Item {
   function cycleViz() { vizMode = vizMode === "cava" ? "animated" : (vizMode === "animated" ? "off" : "cava") }
 
   // ---- Player selection: prefer the plugin's own service, else any MPRIS player ----
-  readonly property var mediaService: shell && typeof shell.serviceFor === "function" ? shell.serviceFor("enma.now-playing-deck") : null
+  readonly property var mediaService: shell && typeof shell.serviceFor === "function" ? shell.serviceFor("vishnupiriyanv.now-playing-deck") : null
   readonly property var players: Mpris.players ? Mpris.players.values : []
   function pickFallback() {
     var best = null
@@ -64,7 +64,7 @@ Item {
   function dismiss() {
     root.opened = false
     if (root.shell && typeof root.shell.hide === "function")
-      root.shell.hide((root.manifest && root.manifest.id) || "enma.now-playing-deck")
+      root.shell.hide((root.manifest && root.manifest.id) || "vishnupiriyanv.now-playing-deck")
   }
   function toggle() {
     if (root.opened) root.dismiss()

@@ -10,11 +10,11 @@ import qs.Commons as Commons
 
 BarWidget {
   id: root
-  moduleName: "enma.now-playing-deck"
+  moduleName: "vishnupiriyanv.now-playing-deck"
 
   // Own service first (works when installed from a repo); the clone alias is only a fallback.
   readonly property var mediaService: (bar && bar.shell && typeof bar.shell.serviceFor === "function"
-    ? bar.shell.serviceFor("enma.now-playing-deck") : null) || bar?.shell?.firstPartyServiceFor("omarchy.media")
+    ? bar.shell.serviceFor("vishnupiriyanv.now-playing-deck") : null) || bar?.shell?.firstPartyServiceFor("omarchy.media")
   readonly property var activePlayer: mediaService ? mediaService.activePlayer : null
   readonly property var sourcePlayers: mediaService ? mediaService.sourcePlayers : []
 
@@ -83,7 +83,7 @@ BarWidget {
     var sh = bar ? bar.shell : null
     if (!sh || typeof sh.summon !== "function") return
     popupOpen = false
-    sh.summon("enma.now-playing-deck", "{}")
+    sh.summon("vishnupiriyanv.now-playing-deck", "{}")
   }
   property color coverColor: Commons.Color.accent
   property bool coverReady: false
@@ -94,7 +94,7 @@ BarWidget {
   // One bar surface exists per monitor; only the first instance runs shared side effects.
   function isPrimaryInstance() {
     if (!bar || typeof bar.moduleWidgets !== "function") return true
-    var items = bar.moduleWidgets("enma.now-playing-deck")
+    var items = bar.moduleWidgets("vishnupiriyanv.now-playing-deck")
     return items.length === 0 || items[0] === root
   }
 
@@ -160,9 +160,9 @@ BarWidget {
     }
   }
 
-  // ---- IPC (bind keys to: omarchy-shell enma.now-playing-deck <command>) ----
+  // ---- IPC (bind keys to: omarchy-shell vishnupiriyanv.now-playing-deck <command>) ----
   IpcHandler {
-    target: "enma.now-playing-deck"
+    target: "vishnupiriyanv.now-playing-deck"
     function volumeUp(): string { root.adjustVolume(root.volumeStepPct / 100); return "ok" }
     function volumeDown(): string { root.adjustVolume(-root.volumeStepPct / 100); return "ok" }
     function mute(): string { root.toggleMute(); return "ok" }
@@ -181,11 +181,16 @@ BarWidget {
       return "ok"
     }
     function popup(): string { root.popupOpen = !root.popupOpen; return "ok" }
+    function settings(): string {
+      root.popupOpen = true
+      root.settingsOpen = !root.settingsOpen
+      return "ok"
+    }
     function fullscreen(): string {
       var sh = root.bar ? root.bar.shell : null
       if (!sh || typeof sh.toggle !== "function") return "unsupported"
       root.popupOpen = false
-      sh.toggle("enma.now-playing-deck", "{}")
+      sh.toggle("vishnupiriyanv.now-playing-deck", "{}")
       return "ok"
     }
   }
@@ -283,7 +288,7 @@ BarWidget {
       if (lum < 120) { var t = (120 - lum) / (255 - lum); r += (255 - r) * t; g += (255 - g) * t; b += (255 - b) * t }
       root.coverColor = Qt.rgba(r / 255, g / 255, b / 255, 1)
       root.coverReady = true
-      console.log("[enma.now-playing-deck] cover color " + root.coverColor)
+      console.log("[vishnupiriyanv.now-playing-deck] cover color " + root.coverColor)
     }
   }
 
@@ -359,7 +364,7 @@ BarWidget {
     { group: "Bar", key: "scrollAction", label: "Scroll wheel on bar", type: "enum", options: ["track", "volume", "source", "none"], def: "track" },
     { group: "Bar", key: "volumeStep", label: "Scroll volume step (%)", type: "int", min: 1, max: 25, step: 1, def: 5 },
     { group: "Bar", key: "barProgress", label: "Progress in bar", type: "enum", options: ["none", "underline"], def: "none" },
-    { group: "Bar", key: "marqueeIdleSeconds", label: "Idle delay after pause (s)", type: "int", min: 0, max: 300, step: 1, def: 0 },
+    { group: "Bar", key: "marqueeIdleSeconds", label: "Idle delay (s)", type: "int", min: 0, max: 300, step: 1, def: 0 },
     { group: "Bar", key: "hideTitleWhenIdle", label: "Hide title when idle", type: "bool", def: true },
     { group: "Bar", key: "maxLabelWidth", label: "Max title width (px)", type: "int", min: 60, max: 600, step: 20, def: 180 },
     { group: "Controls", key: "skipSeconds", label: "Skip seconds (0 hides)", type: "int", min: 0, max: 60, step: 5, def: 10 },
@@ -381,7 +386,7 @@ BarWidget {
 
   function resetSettings() {
     var sh = bar ? bar.shell : null
-    if (sh && typeof sh.updateEntryInline === "function") sh.updateEntryInline("enma.now-playing-deck", {})
+    if (sh && typeof sh.updateEntryInline === "function") sh.updateEntryInline("vishnupiriyanv.now-playing-deck", {})
   }
 
   function setSetting(key, value) {
@@ -390,7 +395,7 @@ BarWidget {
     for (var k in cur) next[k] = cur[k]
     next[key] = value
     var sh = bar ? bar.shell : null
-    if (sh && typeof sh.updateEntryInline === "function") sh.updateEntryInline("enma.now-playing-deck", next)
+    if (sh && typeof sh.updateEntryInline === "function") sh.updateEntryInline("vishnupiriyanv.now-playing-deck", next)
   }
 
   // ---- Lyrics (LRCLIB, synced) ----
@@ -426,7 +431,7 @@ BarWidget {
       cb(data)
     }
     xhr.open("GET", url)
-    xhr.setRequestHeader("Lrclib-Client", "enma.now-playing-deck omarchy plugin")
+    xhr.setRequestHeader("Lrclib-Client", "vishnupiriyanv.now-playing-deck omarchy plugin")
     xhr.send()
   }
 

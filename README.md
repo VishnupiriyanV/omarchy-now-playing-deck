@@ -7,10 +7,18 @@ lyrics, visualizer, queue), a settings page, and a full-screen player.
 It controls whatever you already play. Any player that exposes **MPRIS** works
 (Spotify, mpv, VLC, browsers, and so on). It never plays music itself.
 
-- Plugin id: `enma.now-playing-deck`
+- Plugin id: `vishnupiriyanv.now-playing-deck`
 - Kinds: `service`, `bar-widget`, `overlay`
 - Based on the built-in `omarchy.media` plugin (it was created with
   `omarchy plugin clone omarchy.media`)
+
+## Screenshots
+
+![Full-screen player](preview.png)
+
+| Popup | Settings page |
+|---|---|
+| ![Popup](screenshots/popup.png) | ![Settings page](screenshots/settings.png) |
 
 ## Features
 
@@ -58,21 +66,21 @@ omarchy restart shell
 ```
 
 `omarchy plugin add` clones the repo into
-`~/.config/omarchy/plugins/enma.now-playing-deck/`. It only copies files and never
+`~/.config/omarchy/plugins/vishnupiriyanv.now-playing-deck/`. It only copies files and never
 runs plugin code, and new plugins start disabled until you enable them. Update with
-`omarchy plugin update enma.now-playing-deck`.
+`omarchy plugin update vishnupiriyanv.now-playing-deck`.
 
 To put the widget in your bar, enable it and move it where you like:
 
 ```bash
-omarchy plugin enable enma.now-playing-deck
-omarchy bar move enma.now-playing-deck --section left
+omarchy plugin enable vishnupiriyanv.now-playing-deck
+omarchy bar move vishnupiriyanv.now-playing-deck --section left
 ```
 
 ## Remove
 
 ```bash
-omarchy plugin remove enma.now-playing-deck
+omarchy plugin remove vishnupiriyanv.now-playing-deck
 ```
 
 This removes the plugin and its bar entry. Omarchy keeps a backup copy in a hidden
@@ -91,11 +99,11 @@ default. Changes are saved on the widget's entry in `~/.config/omarchy/shell.jso
 You can also set them by hand or from the command line:
 
 ```json
-{ "id": "enma.now-playing-deck", "scrollAction": "volume", "barProgress": "underline" }
+{ "id": "vishnupiriyanv.now-playing-deck", "scrollAction": "volume", "barProgress": "underline" }
 ```
 
 ```bash
-omarchy bar set enma.now-playing-deck scrollAction volume
+omarchy bar set vishnupiriyanv.now-playing-deck scrollAction volume
 ```
 
 | Key | Default | Values | What it does |
@@ -128,7 +136,7 @@ Open it with any of these:
 
 - The **⛶** button in the popup.
 - The key binding **`SUPER + CTRL + M`** (added to `~/.config/hypr/bindings.lua`).
-- `omarchy-shell shell toggle enma.now-playing-deck`
+- `omarchy-shell shell toggle vishnupiriyanv.now-playing-deck`
 
 Close it with **Esc**, **Q**, the **×** button, or the same toggle again.
 
@@ -153,7 +161,7 @@ two choices are not saved. Full screen opens on the default monitor.
 Bind these to keys, or call them from scripts:
 
 ```bash
-omarchy-shell enma.now-playing-deck <command>
+omarchy-shell vishnupiriyanv.now-playing-deck <command>
 ```
 
 | Command | Action |
@@ -164,6 +172,7 @@ omarchy-shell enma.now-playing-deck <command>
 | `shuffle` | Toggle shuffle (`unsupported` if the player has none) |
 | `repeat` | Cycle repeat |
 | `popup` | Open or close the popup |
+| `settings` | Open the popup on its settings page (run again to go back) |
 | `fullscreen` | Toggle the full-screen player |
 
 Play/pause, next and previous come from the shell's own `media` target
@@ -172,7 +181,7 @@ Play/pause, next and previous come from the shell's own `media` target
 Example binding for `~/.config/hypr/bindings.lua`:
 
 ```lua
-o.bind("SUPER + CTRL + M", "Fullscreen player", "omarchy-shell shell toggle enma.now-playing-deck")
+o.bind("SUPER + CTRL + M", "Fullscreen player", "omarchy-shell shell toggle vishnupiriyanv.now-playing-deck")
 ```
 
 ## Notes and limitations

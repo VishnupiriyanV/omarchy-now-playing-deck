@@ -19,7 +19,7 @@ function fetchJson(url, cb) {
     cb(data)
   }
   xhr.open("GET", url)
-  xhr.setRequestHeader("Lrclib-Client", "enma.now-playing-deck omarchy plugin")
+  xhr.setRequestHeader("Lrclib-Client", "vishnupiriyanv.now-playing-deck omarchy plugin")
   xhr.send()
 }
 

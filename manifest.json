@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "enma.now-playing-deck",
+  "id": "vishnupiriyanv.now-playing-deck",
   "name": "Now Playing Deck",
   "version": "1.0.0",
   "author": "VishnupiriyanV",
@@ -193,7 +193,7 @@
         "type": "boolean",
         "label": "Full-screen button in the popup",
         "defaultValue": true,
-        "description": "Opens the full-screen player. Also available with: omarchy-shell shell toggle enma.now-playing-deck"
+        "description": "Opens the full-screen player. Also available with: omarchy-shell shell toggle vishnupiriyanv.now-playing-deck"
       },
       {
         "key": "marqueeIdleSeconds",
