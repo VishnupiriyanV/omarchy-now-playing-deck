@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "id": "enma.now-playing-deck",
+  "name": "Now Playing Deck",
+  "version": "1.0.0",
+  "author": "VishnupiriyanV",
+  "description": "Now-playing bar widget with a rich popup (seek, volume, lyrics, visualizer, queue), settings page and a full-screen player",
+  "kinds": [
+    "service",
+    "bar-widget",
+    "overlay"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml",
+    "overlay": "Fullscreen.qml"
+  },
+  "barWidget": {
+    "displayName": "Now Playing Deck",
+    "description": "Now playing with seek, volume, shuffle/repeat, synced lyrics, visualizer and a full-screen view",
+    "category": "Media",
+    "allowMultiple": false,
+    "defaults": {
+      "scrollAction": "track",
+      "volumeStep": 5,
+      "skipSeconds": 10,
+      "barProgress": "none",
+      "showProgress": true,
+      "showVolume": true,
+      "showMute": true,
+      "showShuffleRepeat": true,
+      "showLyrics": true,
+      "maxLabelWidth": 180,
+      "trackToast": false,
+      "toastSeconds": 3,
+      "pauseOthers": false,
+      "siteAware": true,
+      "visualizer": "animated",
+      "coverColors": true,
+      "blurBackdrop": true,
+      "showQueue": true,
+      "showFullscreen": true,
+      "marqueeIdleSeconds": 0,
+      "hideTitleWhenIdle": true
+    },
+    "schema": [
+      {
+        "key": "scrollAction",
+        "type": "enum",
+        "label": "Scroll wheel on bar",
+        "defaultValue": "track",
+        "description": "track: previous/next. volume: player volume. source: switch player. none: ignore.",
+        "options": [
+          "track",
+          "volume",
+          "source",
+          "none"
+        ]
+      },
+      {
+        "key": "volumeStep",
+        "type": "integer",
+        "label": "Scroll volume step (%)",
+        "defaultValue": 5,
+        "min": 1,
+        "max": 25,
+        "step": 1
+      },
+      {
+        "key": "skipSeconds",
+        "type": "integer",
+        "label": "Skip button seconds (0 hides)",
+        "defaultValue": 10,
+        "min": 0,
+        "max": 60,
+        "step": 5
+      },
+      {
+        "key": "barProgress",
+        "type": "enum",
+        "label": "Progress in the bar",
+        "defaultValue": "none",
+        "description": "underline draws a thin progress line under the widget.",
+        "options": [
+          "none",
+          "underline"
+        ]
+      },
+      {
+        "key": "maxLabelWidth",
+        "type": "integer",
+        "label": "Max title width (px)",
+        "defaultValue": 180,
+        "min": 60,
+        "max": 600,
+        "step": 10
+      },
+      {
+        "key": "showProgress",
+        "type": "boolean",
+        "label": "Seek bar in popup",
+        "defaultValue": true
+      },
+      {
+        "key": "showVolume",
+        "type": "boolean",
+        "label": "Volume slider in popup",
+        "defaultValue": true
+      },
+      {
+        "key": "showMute",
+        "type": "boolean",
+        "label": "Click speaker icon to mute",
+        "defaultValue": true
+      },
+      {
+        "key": "showShuffleRepeat",
+        "type": "boolean",
+        "label": "Shuffle and repeat buttons",
+        "defaultValue": true
+      },
+      {
+        "key": "showLyrics",
+        "type": "boolean",
+        "label": "Synced lyrics in popup (LRCLIB)",
+        "defaultValue": true,
+        "description": "Fetches lyrics over the network when the popup opens."
+      },
+      {
+        "key": "trackToast",
+        "type": "boolean",
+        "label": "Toast on track change",
+        "defaultValue": false,
+        "description": "Shows the shell OSD with title and artist when the track changes (not while the popup is open)."
+      },
+      {
+        "key": "toastSeconds",
+        "type": "integer",
+        "label": "Toast duration (seconds)",
+        "defaultValue": 3,
+        "min": 1,
+        "max": 10,
+        "step": 1
+      },
+      {
+        "key": "pauseOthers",
+        "type": "boolean",
+        "label": "Pause other players when one starts",
+        "defaultValue": false
+      },
+      {
+        "key": "siteAware",
+        "type": "boolean",
+        "label": "Show the website for browser sources",
+        "defaultValue": true,
+        "description": "Uses the tab URL the browser reports, e.g. YouTube or Netflix."
+      },
+      {
+        "key": "visualizer",
+        "type": "enum",
+        "label": "Visualizer",
+        "defaultValue": "animated",
+        "options": [
+          "animated",
+          "cava",
+          "off"
+        ],
+        "description": "animated: decorative, no audio capture. cava: real spectrum, but Omarchy's microphone icon lights up while it runs. off: hidden."
+      },
+      {
+        "key": "coverColors",
+        "type": "boolean",
+        "label": "Colours from album art",
+        "defaultValue": true,
+        "description": "Tints sliders, visualizer and the bar progress line with the cover's colour."
+      },
+      {
+        "key": "blurBackdrop",
+        "type": "boolean",
+        "label": "Blurred art backdrop",
+        "defaultValue": true
+      },
+      {
+        "key": "showQueue",
+        "type": "boolean",
+        "label": "Queue (players with an MPRIS TrackList)",
+        "defaultValue": true,
+        "description": "Only appears for players that expose a TrackList; many don't."
+      },
+      {
+        "key": "showFullscreen",
+        "type": "boolean",
+        "label": "Full-screen button in the popup",
+        "defaultValue": true,
+        "description": "Opens the full-screen player. Also available with: omarchy-shell shell toggle enma.now-playing-deck"
+      },
+      {
+        "key": "marqueeIdleSeconds",
+        "type": "integer",
+        "label": "Idle delay after pause (seconds)",
+        "defaultValue": 0,
+        "min": 0,
+        "max": 300,
+        "step": 1,
+        "description": "Seconds after pausing before the bar title is hidden (or stops scrolling if 'Hide title when idle' is off). 0 = immediately."
+      },
+      {
+        "key": "hideTitleWhenIdle",
+        "type": "boolean",
+        "label": "Hide title when idle",
+        "defaultValue": true,
+        "description": "Leaves only the play/pause icon in the bar while playback is paused for a while."
+      }
+    ]
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.media"
+  }
+}
