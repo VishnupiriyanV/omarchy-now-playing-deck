@@ -12,9 +12,9 @@ BarWidget {
   id: root
   moduleName: "vishnupiriyanv.now-playing-deck"
 
-  // Own service first (works when installed from a repo); the clone alias is only a fallback.
-  readonly property var mediaService: (bar && bar.shell && typeof bar.shell.serviceFor === "function"
-    ? bar.shell.serviceFor("vishnupiriyanv.now-playing-deck") : null) || bar?.shell?.firstPartyServiceFor("omarchy.media")
+  // Third-party plugins may only look up their own service (Omarchy 4.5+ PluginShellApi).
+  readonly property var mediaService: bar && bar.shell && typeof bar.shell.serviceFor === "function"
+    ? bar.shell.serviceFor("vishnupiriyanv.now-playing-deck") : null
   readonly property var activePlayer: mediaService ? mediaService.activePlayer : null
   readonly property var sourcePlayers: mediaService ? mediaService.sourcePlayers : []
 
