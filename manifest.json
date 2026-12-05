@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "vishnupiriyanv.now-playing-deck",
   "name": "Now Playing Deck",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "VishnupiriyanV",
   "description": "Now-playing bar widget with a rich popup (seek, volume, lyrics, visualizer, queue), settings page and a full-screen player",
   "kinds": [

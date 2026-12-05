@@ -114,13 +114,24 @@ Item {
     lyricLines = []
     lyricsState = "loading"
     var dur = player.lengthSupported ? player.length : 0
-    Lyrics.load(title, artist, dur, function(lines) {
+    lyricsLoader.load(title, artist, dur, key)
+  }
+  LyricsLoader {
+    id: lyricsLoader
+    onResult: function(key, lines) {
       if (key !== root.lyricsKey) return
       root.lyricLines = lines
       root.lyricsState = lines.length ? "ok" : "none"
-    })
+    }
+  }
+  ArtLoader {
+    id: art
+    tag: "full"
+    url: root.artUrl
   }
   onTitleChanged: if (opened) loadLyrics()
+  // Nothing stays in flight while the view is closed.
+  onOpenedChanged: if (!opened) { lyricsLoader.cancel(); lyricsKey = ""; if (lyricsState === "loading") lyricsState = "idle" }
 
   // Centered layout (cover on top, text below) when there are no lyrics to show.
   property bool centeredLayout: false
@@ -206,11 +217,12 @@ Item {
 
     Image {
       anchors.fill: parent
-      source: root.artUrl
+      source: art.source
+      sourceSize: Qt.size(640, 640)
       fillMode: Image.PreserveAspectCrop
       asynchronous: true
       opacity: 0.4
-      visible: root.artUrl !== ""
+      visible: art.source !== ""
       layer.enabled: visible
       layer.effect: MultiEffect { blurEnabled: true; blur: 1.0; blurMax: 64; autoPaddingEnabled: false }
     }
@@ -301,14 +313,15 @@ Item {
 
           Image {
             anchors.fill: parent
-            source: root.artUrl
+            source: art.source
+            sourceSize: Qt.size(1024, 1024)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
-            visible: root.artUrl !== ""
+            visible: art.source !== ""
           }
           Text {
             anchors.centerIn: parent
-            visible: root.artUrl === ""
+            visible: art.source === ""
             text: "󰝚"
             color: root.fg
             font.family: root.fontFamily

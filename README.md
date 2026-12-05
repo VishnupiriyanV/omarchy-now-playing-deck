@@ -56,7 +56,18 @@ It controls whatever you already play. Any player that exposes **MPRIS** works
 - Omarchy with the Quickshell-based shell (the `omarchy plugin` command exists).
 - An MPRIS-capable player.
 - Optional: `cava` for the real spectrum. Install with `omarchy pkg add cava`.
-- Optional: network access for lyrics (LRCLIB). Nothing else is fetched.
+- Optional: network access for lyrics (LRCLIB) and for cover art that a player reports as a web link. Nothing else is fetched. See [Network use](#network-use).
+
+## Network use
+
+Both downloads are made by `curl` with hard limits, never by the shell's own HTTP code, and are cancelled when the track changes or the popup or full-screen view closes.
+
+| What | Where from | Limits |
+|---|---|---|
+| Synced lyrics | `https://lrclib.net` only, sending the track title, first artist and duration | https only, no redirects, 8 seconds, 256 KB |
+| Cover art | Only when the player reports an `http(s)` image link. `file://` and `data:image/` covers are used as they are and nothing is downloaded. Other schemes are ignored | http or https, at most 3 redirects, 8 seconds, 5 MB |
+
+A remote cover is saved to a single file in `$XDG_RUNTIME_DIR` (`now-playing-deck-art-popup-*` and `now-playing-deck-art-full-*`), replaced when the track changes. Decoded images are limited in size. The server hosting a remote cover can see your IP address, as with any player. Lyrics can be turned off with the `showLyrics` setting, and the blurred backdrop and cover colours with `blurBackdrop` and `coverColors`.
 
 ## Install
 
@@ -213,7 +224,9 @@ o.bind("SUPER + CTRL + M", "Fullscreen player", "omarchy-shell shell toggle vish
 | `BarWidget.qml` | Bar widget, popup, settings page, IPC |
 | `Fullscreen.qml` | Full-screen overlay |
 | `Service.qml`, `MediaModel.js` | MPRIS service (from `omarchy.media`) |
-| `Lyrics.js` | LRCLIB lookup and LRC parsing |
+| `Lyrics.js` | LRC parsing |
+| `LyricsLoader.qml` | Bounded LRCLIB download |
+| `ArtLoader.qml` | Bounded cover-art download |
 | `Queue.js` | MPRIS TrackList parsing |
 | `LICENSE` | MIT licence |
 

@@ -267,7 +267,7 @@ BarWidget {
     height: 16
     opacity: 0
     visible: root.coverColors
-    property string src: root.coverColors ? root.artUrl : ""
+    property string src: root.coverColors ? art.source : ""
     onSrcChanged: { root.coverReady = false; if (src) loadImage(src) }
     onImageLoaded: requestPaint()
     onPaint: {
@@ -412,27 +412,13 @@ BarWidget {
     return idx
   }
 
-  function parseLrc(text) {
-    var out = []
-    var rows = String(text || "").split("\n")
-    for (var i = 0; i < rows.length; i++) {
-      var m = rows[i].match(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/)
-      if (m) out.push({ t: parseInt(m[1]) * 60 + parseFloat(m[2]), text: m[3].trim() })
+  LyricsLoader {
+    id: lyricsLoader
+    onResult: function(key, lines) {
+      if (key !== root.lyricsKey) return
+      root.lyricLines = lines
+      root.lyricsState = lines.length ? "ok" : "none"
     }
-    return out
-  }
-
-  function fetchJson(url, cb) {
-    var xhr = new XMLHttpRequest()
-    xhr.onreadystatechange = function() {
-      if (xhr.readyState !== XMLHttpRequest.DONE) return
-      var data = null
-      if (xhr.status === 200) { try { data = JSON.parse(xhr.responseText) } catch (e) { data = null } }
-      cb(data)
-    }
-    xhr.open("GET", url)
-    xhr.setRequestHeader("Lrclib-Client", "vishnupiriyanv.now-playing-deck omarchy plugin")
-    xhr.send()
   }
 
   function loadLyrics() {
@@ -442,26 +428,17 @@ BarWidget {
     lyricsKey = key
     lyricLines = []
     lyricsState = "loading"
-    var q = "track_name=" + encodeURIComponent(title) + "&artist_name=" + encodeURIComponent(artist.split(",")[0])
-    var dur = activePlayer.lengthSupported ? Math.round(activePlayer.length) : 0
-    var finish = function(data) {
-      if (key !== root.lyricsKey) return
-      var lines = data && data.syncedLyrics ? root.parseLrc(data.syncedLyrics) : []
-      root.lyricLines = lines
-      root.lyricsState = lines.length ? "ok" : "none"
-    }
-    fetchJson("https://lrclib.net/api/get?" + q + (dur ? "&duration=" + dur : ""), function(d) {
-      if (d && d.syncedLyrics) { finish(d); return }
-      root.fetchJson("https://lrclib.net/api/search?" + q, function(list) {
-        var hit = null
-        if (list && list.length) {
-          for (var i = 0; i < list.length; i++) if (list[i].syncedLyrics) { hit = list[i]; break }
-        }
-        finish(hit)
-      })
-    })
+    lyricsLoader.load(title, artist, activePlayer.lengthSupported ? Math.round(activePlayer.length) : 0, key)
   }
-  onPopupOpenChanged: { if (popupOpen) { loadLyrics(); refreshQueue() } else settingsOpen = false }
+  // Drop the request (and the remembered key) when the popup closes so nothing stays in flight.
+  function stopLyrics() { lyricsLoader.cancel(); lyricsKey = ""; if (lyricsState === "loading") lyricsState = "idle" }
+
+  ArtLoader {
+    id: art
+    tag: "popup"
+    url: root.artUrl
+  }
+  onPopupOpenChanged: { if (popupOpen) { loadLyrics(); refreshQueue() } else { settingsOpen = false; stopLyrics() } }
   onTitleChanged: if (popupOpen) { loadLyrics(); refreshQueue() }
 
   // MPRIS position isn't pushed; poll it only while the popup is visible.
@@ -798,8 +775,9 @@ BarWidget {
       id: backdrop
       anchors.fill: parent
       anchors.margins: -popup.padding
-      visible: root.blurBackdrop && root.artUrl !== ""
-      source: root.blurBackdrop ? root.artUrl : ""
+      visible: root.blurBackdrop && art.source !== ""
+      source: root.blurBackdrop ? art.source : ""
+      sourceSize: Qt.size(512, 512)
       fillMode: Image.PreserveAspectCrop
       asynchronous: true
       opacity: 0.35
@@ -828,7 +806,8 @@ BarWidget {
             anchors.margins: Style.space(2)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
-            source: root.activePlayer && root.activePlayer.trackArtUrl ? root.activePlayer.trackArtUrl : ""
+            source: art.source
+            sourceSize: Qt.size(256, 256)
             visible: source !== ""
           }
 
