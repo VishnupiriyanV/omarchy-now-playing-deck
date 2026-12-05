@@ -57,6 +57,7 @@ It controls whatever you already play. Any player that exposes **MPRIS** works
 - An MPRIS-capable player.
 - Optional: `cava` for the real spectrum. Install with `omarchy pkg add cava`.
 - Optional: network access for lyrics (LRCLIB) and for cover art that a player reports as a web link. Nothing else is fetched. See [Network use](#network-use).
+- `curl` and `file` (both part of a standard Omarchy install) for the bounded lyric and cover downloads and the cover checks.
 
 ## Network use
 
@@ -65,9 +66,11 @@ Both downloads are made by `curl` with hard limits, never by the shell's own HTT
 | What | Where from | Limits |
 |---|---|---|
 | Synced lyrics | `https://lrclib.net` only, sending the track title, first artist and duration | https only, no redirects, 8 seconds, 256 KB |
-| Cover art | Only when the player reports an `http(s)` image link. `file://` and `data:image/` covers are used as they are and nothing is downloaded. Other schemes are ignored | http or https, at most 3 redirects, 8 seconds, 5 MB |
+| Cover art | Only when the player reports an `http(s)` image link; that download is the only network use besides lyrics | http or https, at most 3 redirects, 8 seconds, 5 MB |
 
-A remote cover is saved to a single file in `$XDG_RUNTIME_DIR` (`now-playing-deck-art-popup-*` and `now-playing-deck-art-full-*`), replaced when the track changes. Decoded images are limited in size. The server hosting a remote cover can see your IP address, as with any player. Lyrics can be turned off with the `showLyrics` setting, and the blurred backdrop and cover colours with `blurBackdrop` and `coverColors`.
+Every cover reference a player reports (`http(s)`, `file://` or `data:image/;base64`) goes through the same checks before the image toolkit sees it. Other schemes are ignored. The bytes are staged in a private directory created with `mktemp -d` (mode 0700, random name) under `$XDG_RUNTIME_DIR`, and are shown only if all of these hold: at most 5 MB, a real PNG, JPEG, GIF or WebP judged from the bytes with `file` (not from the file name), and at most 4096 pixels per side and 16 million pixels in total. SVG, anything else, and anything that cannot be measured is refused. One staging directory exists per view (`now-playing-deck-art-popup.*` and `now-playing-deck-art-full.*`); it is replaced when the track changes and swept when the shell starts. The server hosting a remote cover can see your IP address, as with any player. Lyrics can be turned off with the `showLyrics` setting, and the blurred backdrop and cover colours with `blurBackdrop` and `coverColors`.
+
+The `cava` visualizer reads a configuration that is created with `mktemp`, opened and deleted immediately, so no config file is left on disk.
 
 ## Install
 

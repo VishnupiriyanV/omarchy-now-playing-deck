@@ -224,7 +224,7 @@ BarWidget {
   readonly property bool vizActive: visualizerMode !== "off" && popupOpen && !!activePlayer && activePlayer.isPlaying
   Process {
     id: cavaProc
-    command: ["sh", "-c", "f=\"${XDG_RUNTIME_DIR:-/tmp}/now-playing-deck-cava-popup.conf\"; printf '[general]\\nbars = 28\\nframerate = 30\\n[output]\\nmethod = raw\\nraw_target = /dev/stdout\\ndata_format = ascii\\nascii_max_range = 100\\nbar_delimiter = 59\\nframe_delimiter = 10\\n' > \"$f\" && exec cava -p \"$f\""]
+    command: ["sh", "-c", "f=$(mktemp \"${XDG_RUNTIME_DIR:-/tmp}/now-playing-deck-cava.XXXXXX\") || exit 1; printf '[general]\\nbars = 28\\nframerate = 30\\n[output]\\nmethod = raw\\nraw_target = /dev/stdout\\ndata_format = ascii\\nascii_max_range = 100\\nbar_delimiter = 59\\nframe_delimiter = 10\\n' > \"$f\" && exec 3<\"$f\" && rm -f \"$f\" && exec cava -p /dev/fd/3"]
     running: root.vizActive && root.visualizerMode === "cava"
     // cava runs inside the shell and only captures the output monitor, never the mic.
     // Name its stream like the shell's own so capture-start notifiers treat it as internal.

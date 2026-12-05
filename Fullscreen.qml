@@ -184,7 +184,7 @@ Item {
   // monitor, never the microphone (Omarchy's mic icon will still light up while it runs).
   Process {
     id: cavaProc
-    command: ["sh", "-c", "f=\"${XDG_RUNTIME_DIR:-/tmp}/now-playing-deck-cava-fullscreen.conf\"; printf '[general]\\nbars = 56\\nframerate = 30\\n[output]\\nmethod = raw\\nraw_target = /dev/stdout\\ndata_format = ascii\\nascii_max_range = 100\\nbar_delimiter = 59\\nframe_delimiter = 10\\n' > \"$f\" && exec cava -p \"$f\""]
+    command: ["sh", "-c", "f=$(mktemp \"${XDG_RUNTIME_DIR:-/tmp}/now-playing-deck-cava.XXXXXX\") || exit 1; printf '[general]\\nbars = 56\\nframerate = 30\\n[output]\\nmethod = raw\\nraw_target = /dev/stdout\\ndata_format = ascii\\nascii_max_range = 100\\nbar_delimiter = 59\\nframe_delimiter = 10\\n' > \"$f\" && exec 3<\"$f\" && rm -f \"$f\" && exec cava -p /dev/fd/3"]
     running: root.opened && root.playing && root.vizMode === "cava"
     environment: ({ PIPEWIRE_PROPS: "{ node.name = quickshell }" })
     stdout: SplitParser {
